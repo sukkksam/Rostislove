@@ -38,6 +38,7 @@
             border-radius: 10px;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
             transform-origin: center;
+            opacity: 0;
             transition: transform 0.9s ease, left 0.9s ease, top 0.9s ease, opacity 0.6s ease;
         }
 
@@ -56,54 +57,93 @@
     <div id="stage"></div>
 
     <script>
+        // ВСТАВЬ СЮДА ИМЕНА ФАЙЛОВ, КОТОРЫЕ ЛЕЖАТ РЯДОМ С index.html
         const photoUrls = [
-            "1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg", "5.jpeg", "6.jpeg", "7.jpeg", "8.jpeg",
-            "9.jpeg", "10.jpeg", "12.jpeg", "13.jpeg", "14.JPG", "15.jpeg", "16.jpeg", "17.jpeg",
-            "18.jpeg", "19.jpeg", "20.jpeg", "21.JPG", "22.jpeg", "23.jpeg", "24.jpeg", "25.jpeg",
-            "26.jpeg", "27.jpeg", "28.jpeg", "29.jpeg", "30.jpeg", "31.JPG", "32.jpeg", "33.jpeg",
-            "34.jpeg", "35.jpeg", "36.jpeg", "37.jpeg", "38.jpeg", "39.jpeg", "40.jpeg", "41.jpeg"
+            "1.jpeg",
+            "2.jpeg",
+            "3.jpeg",
+            "4.jpeg",
+            "5.jpeg",
+            "6.jpeg",
+            "7.jpeg",
+            "8.jpeg",
+            "9.jpeg",
+            "10.jpeg",
+            "12.jpeg",
+            "13.jpeg",
+            "14.JPG",
+            "15.jpeg",
+            "16.jpeg",
+            "17.jpeg",
+            "18.jpeg",
+            "19.jpeg",
+            "20.jpeg",
+            "21.JPG",
+            "22.jpeg",
+            "23.jpeg",
+            "24.jpeg",
+            "25.jpeg",
+            "26.jpeg",
+            "27.jpeg",
+            "28.jpeg",
+            "29.jpeg",
+            "30.jpeg",
+            "31.JPG",
+            "32.jpeg",
+            "33.jpeg",
+            "34.jpeg",
+            "35.jpeg",
+            "36.jpeg",
+            "37.jpeg",
+            "38.jpeg",
+            "39.jpeg",
+            "40.jpeg",
+            "41.jpeg",
         ];
 
+        // Настройки
         const delay = 250;
         const stage = document.getElementById('stage');
         let images = [];
 
-        function wait(ms) { return new Promise(res => setTimeout(res, ms)); }
+        function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        // Загружаем все фото заранее
+        async function preloadImages(urls) {
+            const promises = urls.map(src => new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = src;
+            }));
+            const loaded = await Promise.all(promises);
+            return loaded.filter(Boolean);
+        }
 
         async function start() {
-            // 1. Создаём все изображения в DOM сразу, видимыми
-            for (const url of photoUrls) {
-                const img = document.createElement('img');
-                img.src = url;
+            const loaded = await preloadImages(photoUrls);
+            for (const img of loaded) {
                 img.className = 'photo';
                 img.style.left = Math.random() * (stage.clientWidth - 100) + 'px';
                 img.style.top = Math.random() * (stage.clientHeight - 100) + 'px';
                 img.style.setProperty('--r', (Math.random() * 40 - 20).toFixed(1) + 'deg');
-                img.style.opacity = 1; // сразу видимы для рендера на мобилках
                 stage.appendChild(img);
                 images.push(img);
             }
 
-            // 2. Ждём полной загрузки всех изображений
-            await Promise.all(images.map(img => img.decode()));
-
-            // 3. Поочередное плавное появление
+            // появление по очереди
             for (const img of images) {
                 img.classList.add('show');
                 await wait(delay);
             }
 
-            // 4. Собираем в сердечко
             await wait(600);
             arrangeHeart();
         }
 
         function arrangeHeart() {
-            const w = stage.clientWidth;
-            const h = stage.clientHeight;
-            const n = images.length;
+            const w = stage.clientWidth, h = stage.clientHeight, n = images.length;
             const scale = Math.min(w / 48, 18);
-
             const points = [];
             for (let i = 0; i < n; i++) {
                 const t = (i / n) * Math.PI * 2;
@@ -111,10 +151,8 @@
                 const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
                 points.push({ x: w / 2 + x * scale, y: h / 2 - y * scale });
             }
-
             for (let i = 0; i < n; i++) {
-                const img = images[i];
-                const p = points[i];
+                const img = images[i], p = points[i];
                 const size = img.offsetWidth;
                 img.style.left = (p.x - size / 2) + 'px';
                 img.style.top = (p.y - size / 2) + 'px';
